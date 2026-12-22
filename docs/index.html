@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Async LLM Cost &amp; FastAPI/n8n Production Audit ($299 / $499)</title>
+  <meta name="description" content="Cut LLM API spend by 40–75% and eliminate FastAPI/n8n production bottlenecks in 24 hours. 100% async engineering audit with line-by-line diffs and 3x ROI guarantee." />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f6f8;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-faint: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 250, 250, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--green);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff !important;
+    }
+    .nav-cta:hover { background: var(--accent-hover); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      letter-spacing: 0.02em;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      max-width: 840px;
+      margin-bottom: 20px;
+    }
+    .hero-sub {
+      font-size: 18px;
+      color: var(--ink-muted);
+      max-width: 680px;
+      margin-bottom: 32px;
+      line-height: 1.65;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { border-color: var(--ink); background: #fff; }
+    .hero-note {
+      margin-top: 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink-faint);
+    }
+
+    /* Benchmark Strip */
+    .bench-wrap {
+      margin: 28px 0 64px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .bench-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-faint);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bench-label a {
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .bench-label a:hover { text-decoration: underline; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .kpi-item {
+      padding-right: 12px;
+      border-right: 1px solid var(--border);
+    }
+    .kpi-item:last-child { border-right: none; padding-right: 0; }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--green);
+      line-height: 1.15;
+    }
+    .kpi-val.neutral { color: var(--ink); }
+    .kpi-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--ink);
+    }
+    .kpi-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(24px, 3.2vw, 32px);
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .sec-sub {
+      color: var(--ink-muted);
+      font-size: 16px;
+      max-width: 680px;
+      margin-bottom: 32px;
+    }
+
+    /* 3-Column Scope Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+    .card h3 {
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .check-list li {
+      font-size: 13.5px;
+      color: var(--ink);
+      padding-left: 20px;
+      position: relative;
+    }
+    .check-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    /* Sample Report Banner */
+    .report-preview {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .report-preview h3 {
+      font-size: 24px;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .report-preview p {
+      font-size: 14.5px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .report-code {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      overflow-x: auto;
+    }
+    .diff-del { color: #fca5a5; }
+    .diff-add { color: #6ee7b7; }
+    .diff-dim { color: #94a3b8; }
+    .btn-light {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .btn-light:hover { background: #e2e8f0; }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .price-card.featured {
+      border: 2px solid var(--ink);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    }
+    .price-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badge-pop {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: #fff;
+    }
+    .price-num {
+      font-family: var(--mono);
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+    .price-num span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-faint);
+      letter-spacing: 0;
+    }
+    .price-desc {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+    .price-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pay-note {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      text-align: center;
+    }
+
+    /* Guarantee & Security */
+    .guarantee-box {
+      margin-top: 24px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      font-size: 14px;
+      color: #064e3b;
+    }
+    .guarantee-box strong { color: #022c22; }
+
+    /* Process */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .step-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-bg);
+      padding: 4px 8px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+
+    /* Public Proof Repos */
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .repo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      transition: border-color 0.15s ease;
+    }
+    .repo-card:hover { border-color: var(--ink); }
+    .repo-name {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+    .repo-desc {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .faq-item h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .faq-item p {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 56px;
+      font-size: 13.5px;
+      color: var(--ink-faint);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .kpi-grid, .grid-3, .pricing-grid, .steps, .repo-grid, .faq-grid, .report-preview {
+        grid-template-columns: 1fr;
+      }
+      .kpi-item {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0 0 14px 0;
+      }
+      .kpi-item:last-child { border-bottom: none; padding-bottom: 0; }
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>LLM-Ops &amp; Backend Audit</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#scope">Audit Scope</a>
+        <a href="./sample-audit-report.html">Sample Report</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#proof">Public Code</a>
+        <a href="#pricing" class="nav-cta">Book Audit ($299)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <div class="eyebrow">ASYNC PRODUCTION AUDIT · 24H TURNAROUND · 0% AGENCY OVERHEAD</div>
+      <h1>Cut Your LLM API Bill by 40–75% &amp; Fix Slow FastAPI / n8n Pipelines in 24 Hours.</h1>
+      <p class="hero-sub">
+        Built for indie SaaS &amp; AI product founders burning $300–$5,000/mo on unoptimized OpenAI/Claude calls,
+        slow Python async endpoints, or flaky n8n webhooks. No discovery calls—submit a read-only repo or sanitized workflow
+        before EOD and wake up to exact dollar savings and merge-ready diffs.
+      </p>
+      <div class="hero-actions">
+        <a href="./sample-audit-report.html" class="btn btn-primary">Inspect Full Sample Audit Report →</a>
+        <a href="#pricing" class="btn btn-secondary">See Fixed Pricing ($299 / $499)</a>
+      </div>
+      <div class="hero-note">
+        Direct contact: <a href="mailto:lashvkb@gmail.com" style="text-decoration: underline;">lashvkb@gmail.com</a>
+        · Read-only access / redacted secrets only · UTC+8 overnight turnaround for US/EU teams
+      </div>
+    </div>
+
+    <div class="bench-wrap" aria-label="Reference Audit Benchmark">
+      <div class="bench-label">
+        <span>REFERENCE ANONYMIZED AUDIT BENCHMARK (420k TICKETS/MO · FASTAPI + OPENAI + SELF-HOSTED N8N)</span>
+        <a href="./sample-audit-report.html">Read full line-by-line report &amp; code diffs →</a>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <div class="kpi-val">-72.0%</div>
+          <div class="kpi-title">Monthly LLM API Spend</div>
+          <div class="kpi-desc">$2,840/mo → $795/mo via 3-tier routing &amp; prefix caching</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-val">-64.0%</div>
+          <div class="kpi-title">FastAPI P99 Latency</div>
+          <div class="kpi-desc">3,420ms → 1,230ms via async pool &amp; semaphore backpressure</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-val">0.0%</div>
+          <div class="kpi-title">Duplicate n8n Webhook Runs</div>
+          <div class="kpi-desc">Down from 4.7% silent drops &amp; double charges via DLQ + idempotency</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-val neutral">24–48h</div>
+          <div class="kpi-title">100% Async Turnaround</div>
+          <div class="kpi-desc">Zero meetings. Standalone HTML report + drop-in code patches</div>
+        </div>
+      </div>
+    </div>
+
+    <section id="scope">
+      <div class="sec-kicker">01 / WHAT WE ACTUALLY AUDIT</div>
+      <h2>Three high-leverage leaks that silently drain AI SaaS margins</h2>
+      <p class="sec-sub">
+        We don't send generic 40-page slide decks. Every finding maps to an exact file path, line number,
+        dollar-per-month impact, and a concrete code or workflow diff.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-tag">PILLAR A · LLM COST</span>
+          <h3>Token &amp; Multi-Tier Routing</h3>
+          <p>Most AI SaaS apps route 100% of classification, extraction, and retry traffic through flagship frontier models with cache-busting prompts.</p>
+          <ul class="check-list">
+            <li>Endpoint-level token &amp; USD attribution model</li>
+            <li>Confidence-gated 3-tier model routing (mini/flash → flagship fallback)</li>
+            <li>Prompt prefix-caching alignment (static-first structure)</li>
+            <li>Strict JSON/Pydantic schema trimming &amp; daily spend circuit breakers</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag">PILLAR B · FASTAPI / PYTHON</span>
+          <h3>Async Event-Loop &amp; P99 Latency</h3>
+          <p>One blocking HTTP call, sync PDF parser, or unpooled client inside <code>async def</code> quietly stalls every concurrent user on the worker.</p>
+          <ul class="check-list">
+            <li>Event-loop starvation audit (<code>requests</code>, sync ORM, CPU-bound traps)</li>
+            <li>Shared lifespan <code>httpx.AsyncClient</code> HTTP/2 connection pooling</li>
+            <li>Bounded <code>asyncio.Semaphore</code> &amp; backpressure queue sizing</li>
+            <li>OpenTelemetry spans for DB N+1 &amp; upstream LLM tail latency</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="card-tag">PILLAR C · N8N &amp; AGENTS</span>
+          <h3>Workflow Reliability &amp; Idempotency</h3>
+          <p>Self-hosted n8n instances running single-process SQLite fail silently under webhook bursts—duplicating CRM records, emails, and LLM bills.</p>
+          <ul class="check-list">
+            <li>Webhook idempotency key deduplication (Redis / Postgres)</li>
+            <li>Retry storm limits, exponential backoff &amp; global Error Workflow DLQ</li>
+            <li>n8n queue mode (Redis + worker split) &amp; memory pruning config</li>
+            <li>Timeout hygiene so external API stalls never hang workers</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="sample">
+      <div class="report-preview">
+        <div>
+          <div class="sec-kicker" style="color: #94a3b8;">02 / PROOF OVER PROMISES</div>
+          <h3>Don't trust vague claims. Read an actual complete audit first.</h3>
+          <p>
+            No fabricated testimonials or fake enterprise logos. Inspect our full anonymized reference audit
+            ("DeskTriage" B2B SaaS — FastAPI + OpenAI + n8n) with real cost tables, architecture SVG, and
+            exact before/after Python &amp; n8n patches.
+          </p>
+          <a href="./sample-audit-report.html" class="btn btn-light">Open Sample Audit Report (HTML) →</a>
+        </div>
+        <pre class="report-code"><code><span class="diff-dim">--- services/llm_router.py (before)</span>
+<span class="diff-dim">+++ services/llm_router.py (after)</span>
+<span class="diff-del">- system = f"Now: {datetime.utcnow()}\n{BASE_RULES}"</span>
+<span class="diff-del">- res = requests.post(OPENAI_URL, json={"model": "gpt-4o", ...})</span>
+<span class="diff-add">+ # Static prefix first -> 86% prompt-cache hit rate</span>
+<span class="diff-add">+ tier = select_tier(task_type, confidence_gate=0.88)</span>
+<span class="diff-add">+ async with llm_semaphore:</span>
+<span class="diff-add">+     res = await shared_httpx.post(tier.url, timeout=12.0, ...)</span>
+<span class="diff-dim"># Measured delta: -$2,045/mo spend · -64% P99 latency</span></code></pre>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="sec-kicker">03 / TRANSPARENT FIXED PRICING</div>
+      <h2>One flat fee. Pays for itself in Month 1.</h2>
+      <p class="sec-sub">
+        Zero middleman markups, zero hourly billing surprises, zero recurring lock-in.
+      </p>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div>
+            <div class="price-top">
+              <span class="card-tag">TIER 1 · 24H TURNAROUND</span>
+            </div>
+            <h3>Core Async Audit</h3>
+            <div class="price-num">$299 <span>one-time USD</span></div>
+            <p class="price-desc">
+              For technical founders who have an engineer (or themselves) ready to apply exact fixes once the leaks are pinpointed.
+            </p>
+            <ul class="check-list">
+              <li>Standalone HTML audit report (shareable with your team)</li>
+              <li>Full per-endpoint LLM spend breakdown &amp; 3-tier routing map</li>
+              <li>FastAPI / Python async &amp; n8n reliability root-cause list</li>
+              <li>Copy-paste reference code diffs &amp; n8n node snippets</li>
+              <li>Prioritized Day-1 quick wins vs Week-1 hardening roadmap</li>
+            </ul>
+          </div>
+          <div class="price-foot">
+            <a
+              href="mailto:lashvkb@gmail.com?subject=Core%20Async%20Audit%20(%24299)%20Booking&amp;body=Hi%2C%0A%0AI%27d%20like%20to%20book%20the%20%24299%20Core%20Async%20Audit.%0A%0A1.%20Stack%20(LLM%20provider%20%2F%20FastAPI%20%2F%20n8n)%3A%0A2.%20Approx%20monthly%20LLM%20spend%20or%20main%20bottleneck%3A%0A3.%20Repo%20%2F%20workflow%20sharing%20method%20(read-only%20GitHub%20invite%20or%20redacted%20zip)%3A%0A"
+              class="btn btn-secondary checkout-btn"
+              data-tier="core"
+              data-checkout-provider="creem-payoneer"
+            >
+              Book Core Audit — $299
+            </a>
+            <div class="pay-note">Card / Invoice via Creem.io or Payoneer · 24h async delivery</div>
+          </div>
+        </div>
+
+        <div class="price-card featured">
+          <div>
+            <div class="price-top">
+              <span class="card-tag">TIER 2 · 48H TURNAROUND</span>
+              <span class="badge-pop">RECOMMENDED</span>
+            </div>
+            <h3>Audit + Merge-Ready Fix Pack</h3>
+            <div class="price-num">$499 <span>one-time USD</span></div>
+            <p class="price-desc">
+              For busy founders who want the exact diagnosis <em>plus</em> tested code and hardened workflow JSON ready to merge immediately.
+            </p>
+            <ul class="check-list">
+              <li><strong>Everything in the $299 Core Async Audit</strong></li>
+              <li>Merge-ready GitHub Pull Request (LLM router, async pool, semaphore guards) with <code>pytest</code> suite</li>
+              <li>OR drop-in hardened n8n JSON workflow (idempotency + DLQ + circuit breaker)</li>
+              <li>Reproducible pre/post token &amp; latency benchmark script</li>
+              <li>14-day async email/GitHub Q&amp;A while you ship to production</li>
+            </ul>
+          </div>
+          <div class="price-foot">
+            <a
+              href="mailto:lashvkb@gmail.com?subject=Audit%20%2B%20Fix%20Pack%20(%24499)%20Booking&amp;body=Hi%2C%0A%0AI%27d%20like%20to%20book%20the%20%24499%20Audit%20%2B%20Merge-Ready%20Fix%20Pack.%0A%0A1.%20Stack%20(LLM%20provider%20%2F%20FastAPI%20%2F%20n8n)%3A%0A2.%20Approx%20monthly%20LLM%20spend%20or%20main%20bottleneck%3A%0A3.%20Repo%20%2F%20workflow%20sharing%20method%20(read-only%20GitHub%20invite%20or%20redacted%20zip)%3A%0A"
+              class="btn btn-primary checkout-btn"
+              data-tier="fixpack"
+              data-checkout-provider="creem-payoneer"
+            >
+              Book Audit + Fix Pack — $499
+            </a>
+            <div class="pay-note">Card / Invoice via Creem.io or Payoneer · 48h async delivery</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="guarantee-box">
+        <div><strong>3× ROI Guarantee:</strong></div>
+        <div>
+          If our audit fails to uncover at least <strong>3× the audit fee ($900+ / $1,500+ annualized)</strong> in verifiable LLM API savings
+          or concrete P0/P1 production reliability fixes backed by code evidence, you receive a <strong>100% refund</strong>—no arguments.
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="sec-kicker">04 / ZERO-FRICTION WORKFLOW</div>
+      <h2>How the 24-hour async audit works</h2>
+      <p class="sec-sub">Designed to respect your calendar and keep your production credentials completely safe.</p>
+
+      <div class="steps">
+        <div class="card">
+          <span class="step-num">STEP 01 · 5 MIN</span>
+          <h3>Share Sanitized Scope</h3>
+          <p>Grant read-only GitHub access to your backend repo (or email a zipped snapshot + exported n8n JSON). Strip all <code>.env</code> secrets and customer PII—we never ask for production keys.</p>
+        </div>
+        <div class="card">
+          <span class="step-num">STEP 02 · OVERNIGHT</span>
+          <h3>Deep Code &amp; Cost Profiling</h3>
+          <p>We trace every LLM prompt/retry path, run static + load profiling on FastAPI async boundaries, and audit n8n webhook/queue failure modes across UTC+8 hours while US/EU teams sleep.</p>
+        </div>
+        <div class="card">
+          <span class="step-num">STEP 03 · DELIVERED</span>
+          <h3>Ship Verified Fixes</h3>
+          <p>Receive your standalone HTML audit report (and tested GitHub PR / n8n JSON patch on Tier 2). Apply the quick wins in under an hour and watch your next invoice drop.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="proof">
+      <div class="sec-kicker">05 / PUBLIC ENGINEERING ARTIFACTS</div>
+      <h2>Verify the engineering bar on GitHub</h2>
+      <p class="sec-sub">Open-source reference implementations demonstrating async backpressure, OpenTelemetry tracing, and zero-leak LLM routing.</p>
+
+      <div class="repo-grid">
+        <a class="repo-card" href="https://github.com/lashvkb-boop/python-asyncio-backpressure-demo" target="_blank" rel="noopener">
+          <div class="repo-name">lashvkb-boop/python-asyncio-backpressure-demo</div>
+          <div class="repo-desc">Bounded semaphore &amp; queue backpressure patterns preventing event-loop collapse and OOM under bursty async workloads.</div>
+        </a>
+        <a class="repo-card" href="https://github.com/lashvkb-boop/fastapi-otel-signoz-demo" target="_blank" rel="noopener">
+          <div class="repo-name">lashvkb-boop/fastapi-otel-signoz-demo</div>
+          <div class="repo-desc">FastAPI OpenTelemetry instrumentation blueprint isolating slow DB queries, blocking calls, and upstream LLM tail latency.</div>
+        </a>
+        <a class="repo-card" href="https://github.com/lashvkb-boop/social-comment-painpoint-miner" target="_blank" rel="noopener">
+          <div class="repo-name">lashvkb-boop/social-comment-painpoint-miner</div>
+          <div class="repo-desc">Production Apify Pay-Per-Event actor combining deterministic low-cost parsing with BYOK LLM routing and strict secret redaction.</div>
+        </a>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="sec-kicker">06 / DIRECT ANSWERS</div>
+      <h2>FAQ</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h4>Do I need to give you production API keys or customer data?</h4>
+          <p>Never. Read-only source code, sanitized prompt templates, redacted token/cost summaries, and exported n8n workflow JSON are all we need.</p>
+        </div>
+        <div class="faq-item">
+          <h4>What stacks do you audit best?</h4>
+          <p>Python / FastAPI / LangChain / raw OpenAI, Anthropic, Gemini, or DeepSeek SDKs, Postgres/Redis workers, and self-hosted or cloud n8n workflows.</p>
+        </div>
+        <div class="faq-item">
+          <h4>What if we only spend $300–$500/mo on LLMs right now?</h4>
+          <p>If your spend is under $400/mo, the $299 audit still pays back fast when paired with FastAPI/n8n reliability fixes—or email me your stack first and I'll tell you honestly if it's worth booking.</p>
+        </div>
+        <div class="faq-item">
+          <h4>How does payment work?</h4>
+          <p>Clean one-time card checkout via Creem.io (with tax invoice/receipt) or direct Payoneer USD invoice. No recurring subscriptions or retainer traps.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 LLM-Ops &amp; Backend Engineering Audit · Independent Systems Engineer</div>
+      <div class="footer-links">
+        <a href="./sample-audit-report.html">Sample Report</a>
+        <a href="https://github.com/lashvkb-boop" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:lashvkb@gmail.com">lashvkb@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Drop-in checkout configuration: paste live Creem.io / Payoneer URLs below once created.
+    // While empty, buttons gracefully prefill a direct booking email to lashvkb@gmail.com.
+    const CHECKOUT_CONFIG = {
+      core: "",    // TODO: paste Creem.io $299 checkout URL here
+      fixpack: ""  // TODO: paste Creem.io $499 checkout URL here
+    };
+
+    document.querySelectorAll(".checkout-btn").forEach((btn) => {
+      const tier = btn.dataset.tier;
+      const liveUrl = CHECKOUT_CONFIG[tier];
+      if (liveUrl && liveUrl.startsWith("https://")) {
+        btn.href = liveUrl;
+        btn.target = "_blank";
+        btn.rel = "noopener";
+      }
+    });
+  </script>
+</body>
+</html>
